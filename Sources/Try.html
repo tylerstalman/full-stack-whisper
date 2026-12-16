@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Full Stack Whisper • Browser test</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#151517;color:#f8f8f8}
+main{max-width:590px;margin:3vh auto;padding:0 24px}
+header{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:650}svg{color:#D96012}
+h1{letter-spacing:-1px;font-size:34px;margin:14px 0 4px}p{color:#bcbcc2;margin:0 0 16px}
+b{color:#F1EBD5}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0 5px}
+input,textarea,div{background:#242426;border:1px solid #414145;padding:13px 16px;display:block;width:100%;box-sizing:border-box;font:inherit;color:inherit;border-radius:12px}
+textarea,div{min-height:74px;white-space:pre-wrap;overflow-wrap:anywhere}
+:focus{outline:2px solid #D96012;outline-offset:2px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#aaaab0;font-size:14px;margin:24px 0}
+button{font:inherit;border:0;background:#363639;color:white;padding:8px 18px;border-radius:20px}
+section{display:flex;align-items:baseline;gap:12px;justify-content:space-between;margin-top:12px}section label{margin:0}small{display:block;color:#bebec6;font-size:14px;margin:5px 0 10px}#choose{font-size:13px;font-weight:600;padding:6px 13px;background:#D96012;color:#000}strong{font-weight:750}#sample{color:#F1EBD5}#choose:disabled{background:#363639;color:#ccc}output{line-height:1.3}footer{margin:16px 0}footer button{white-space:nowrap}
+</style>
+<main>
+<header><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M2 13v6M7 8v16M12 5v22M17 11v10M22 2v28M27 7v18M32 12v8"/></svg>Full Stack Whisper</header>
+<h1>Try dictating here</h1>
+<p>Click a box, hold <b>Fn 🌐</b>, speak and release. Or use <b>Fn + Space</b> to start and stop. These boxes are for practice. In everyday use, dictate directly into the website where you’re writing.</p>
+<label for="one">Single line · like a search bar</label><input id="one" type="text" autocomplete="off" autofocus placeholder="Try “Full Stack Creator with David Altizer”">
+<label for="two">Multiple lines · like a comment</label><textarea id="two" autocomplete="off" placeholder="Try saying “new paragraph” between sentences."></textarea>
+<section><label id="third">Rich text · like an email with bold headings</label><button id="choose">Select example</button></section>
+<small id="help">Click <b>Select example</b>, then hold <b>Fn</b> and say “Hold the wide shot a little longer.” Release to replace the highlighted words. The heading stays bold. Full Stack Whisper inserts plain text and the website controls its formatting.</small>
+<div role="textbox" aria-labelledby="third" aria-describedby="help" aria-multiline="true" contenteditable="true"><strong>Edit notes</strong><br><span id="sample">Replace this sentence with your voice.</span></div>
+<footer><output aria-live="polite">Local test only. Nothing is submitted.</output><button id="reset">Reset test</button></footer></main>
+<script>
+const out=document.querySelector('output'), fields=[...document.querySelectorAll('input,textarea,div')];
+const rich=fields[2],example=rich.innerHTML,choose=document.getElementById('choose');
+choose.onclick=()=>{
+ if(choose.disabled)return;
+ const node=rich.querySelector('#sample');
+ if(!node)return;
+ rich.focus();const selection=window.getSelection(),range=document.createRange();
+ range.selectNodeContents(node);selection.removeAllRanges();selection.addRange(range);
+ out.textContent='Hold Fn, speak, then release to replace the selection.';
+};
+fields.forEach((field,i)=>field.addEventListener('input',event=>{
+if(field===fields[0] && field.value==='Full Stack Whisper is ready.' && event.inputType==='insertFromPaste'){
+ document.title='Full Stack Whisper • Browser test';out.textContent='Automatic paste works. Dictate to replace the sample.'; field.select();return;
+}
+if(field===rich){
+ choose.disabled=true;choose.textContent="Reset to try again";
+ out.textContent=event.inputType==='insertFromPaste' && rich.querySelector('strong') ? 'Paste received. The bold heading stayed in place.' : 'Rich text updated. Nothing was sent.';return;
+}
+out.textContent=['Single line'  ,'Multiple lines','Rich text'][i]+' · '+(event.inputType==='insertFromPaste'?'Paste received':'Input received')+' · '+(field.value??field.innerText).length+' characters'
+}));
+document.getElementById('reset').onclick=()=>{fields[0].value=fields[1].value='';rich.innerHTML=example;choose.disabled=false;choose.textContent='Select example';fields[0].focus();out.textContent='Local test only. Nothing is submitted.'}
+</script></html>

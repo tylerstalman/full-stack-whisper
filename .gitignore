@@ -1,0 +1,14 @@
+.DS_Store
+build/
+*.app/
+*.zip
+*.dmg
+*.gguf
+*.bin
+*.wav
+*.m4a
+*.mp3
+*.env
+.env*
+*.p12
+*.p8
